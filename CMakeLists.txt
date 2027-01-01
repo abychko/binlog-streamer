@@ -68,5 +68,9 @@ INSTALL(FILES packaging/systemd/binlog-streamer.service DESTINATION lib/systemd/
 INSTALL(FILES packaging/systemd/90-binlog-streamer.preset DESTINATION lib/systemd/system-preset)
 INSTALL(FILES packaging/default/binlog-streamer DESTINATION /etc/default
     PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
+# needrestart (Ubuntu) leaves the service unticked after an upgrade.
+INSTALL(FILES packaging/needrestart/binlog-streamer.conf
+    DESTINATION /etc/needrestart/conf.d
+    PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ)
 
 INCLUDE(cmake/packaging.cmake)

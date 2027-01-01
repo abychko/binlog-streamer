@@ -5,3 +5,4 @@
 /etc/binlog-streamer/html/status.css
 /etc/binlog-streamer/html/status.js
 /etc/default/binlog-streamer
+/etc/needrestart/conf.d/binlog-streamer.conf

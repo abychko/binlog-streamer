@@ -12,6 +12,12 @@ Changes by minor version; each entry includes its patch releases.
   at the same level without the sign, so -1 works as 1.
 - The bundled zstd is 1.6.0.
 
+### Fixed
+
+- On Ubuntu, `needrestart` restarted the service after a package
+  upgrade. The package now has it leave the service unticked, so the
+  running relay keeps its process until the administrator restarts it.
+
 ## 0.45 — 2026-11-14
 
 ### Changed
