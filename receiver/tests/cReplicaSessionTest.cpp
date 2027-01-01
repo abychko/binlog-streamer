@@ -150,6 +150,28 @@ TEST(ReplicaSessionTest, ConfiguredZstdIsAskedForWithItsLevel) {
   EXPECT_EQ(query[COMPRESSED_HEADER_SIZE + 4], 0x03);
 }
 
+TEST(ReplicaSessionTest, AFastZstdLevelGoesOutWithoutItsSign) {
+  test::ScriptedSourceBuilder script;
+  script.AppendGreetingAndFastAuthSuccess("8.4.11",
+                                          CLIENT_ZSTD_COMPRESSION_ALGORITHM);
+  test::FakeTransport transport;
+  transport.incoming = script.Bytes();
+
+  SourceSettings source = MakeSource();
+  source.compression = CompressionAlgorithm::Zstd;
+  source.zstdCompressionLevel = -3;
+  ServerSettings server;
+  server.serverId = 42;
+  ReplicaSession session(transport, source, server,
+                         "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "name",
+                         "0.1.0-test");
+  EXPECT_EQ(session.Run().outcome, SessionOutcome::TransientFailure);
+
+  ASSERT_FALSE(transport.writes.empty());
+  EXPECT_EQ(transport.writes.front().back(), 3);
+  EXPECT_TRUE(session.compressed());
+}
+
 TEST(ReplicaSessionTest, SourceThatDoesNotOfferZstdIsAPermanentFailure) {
   test::ScriptedSourceBuilder script =
       test::ScriptedSourceBuilder::ThroughReplicaUuid("999");

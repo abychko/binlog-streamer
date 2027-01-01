@@ -56,6 +56,8 @@ class YamlMapReader {
                                                bool required = true);
   std::optional<std::uint64_t> OptionalNonEmptyUnsignedInteger(
       std::string_view key, std::uint64_t minimum, std::uint64_t maximum);
+  std::optional<int> OptionalNonEmptyNonZeroInteger(std::string_view key,
+                                                    int minimum, int maximum);
   std::optional<bool> Bool(std::string_view key, bool required = true);
   std::optional<std::uint64_t> ByteSize(std::string_view key);
   std::optional<std::chrono::seconds> Duration(std::string_view key);

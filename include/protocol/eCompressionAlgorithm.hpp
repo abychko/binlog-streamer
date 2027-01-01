@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string_view>
 
 namespace binlog_streamer {
@@ -51,6 +52,16 @@ constexpr std::string_view CompressionAlgorithmName(
 inline constexpr int MIN_ZSTD_COMPRESSION_LEVEL = 1;
 inline constexpr int MAX_ZSTD_COMPRESSION_LEVEL = 22;
 inline constexpr int DEFAULT_ZSTD_COMPRESSION_LEVEL = 3;
+
+// Negative levels are zstd's fast mode.
+inline constexpr int MIN_SOURCE_ZSTD_COMPRESSION_LEVEL = -3;
+inline constexpr int DEFAULT_SOURCE_ZSTD_COMPRESSION_LEVEL = -1;
+
+// The handshake carries 1..22 only: a source with zstd_fast_mode=ON puts
+// the sign back.
+constexpr std::uint8_t ZstdCompressionLevelOnTheWire(int level) {
+  return static_cast<std::uint8_t>(level < 0 ? -level : level);
+}
 
 // CLIENT_COMPRESS carries no level on the wire; MySQL always uses 6
 // (mysys/my_compress.cc).

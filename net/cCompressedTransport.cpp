@@ -56,7 +56,7 @@ void CompressedTransport::Enable(CompressionAlgorithm algorithm, int level) {
   m_level = algorithm == CompressionAlgorithm::Zlib
                 ? std::clamp(level, MIN_ZLIB_COMPRESSION_LEVEL,
                              MAX_ZLIB_COMPRESSION_LEVEL)
-                : std::clamp(level, MIN_ZSTD_COMPRESSION_LEVEL,
+                : std::clamp(level, MIN_SOURCE_ZSTD_COMPRESSION_LEVEL,
                              MAX_ZSTD_COMPRESSION_LEVEL);
 }
 

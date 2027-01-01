@@ -46,7 +46,7 @@ struct SourceSettings {
   // None asks for nothing; anything else is strict: a source without the
   // capability ends the session.
   CompressionAlgorithm compression = CompressionAlgorithm::None;
-  int zstdCompressionLevel = DEFAULT_ZSTD_COMPRESSION_LEVEL;
+  int zstdCompressionLevel = DEFAULT_SOURCE_ZSTD_COMPRESSION_LEVEL;
 
   // Anything but PREFERRED is strict: a source that does not offer TLS ends the
   // session.

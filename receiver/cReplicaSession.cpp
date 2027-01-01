@@ -315,7 +315,7 @@ std::optional<SessionResult> ReplicaSession::Handshake() {
   // Only CLIENT_ZSTD_COMPRESSION_ALGORITHM carries a level; zlib's bit has
   // none.
   response.zstdCompressionLevel =
-      static_cast<std::uint8_t>(m_source.zstdCompressionLevel);
+      ZstdCompressionLevelOnTheWire(m_source.zstdCompressionLevel);
   response.maxPacketSize = REPLICA_MAX_PACKET_SIZE;
   response.characterSet = REPLICA_CHARACTER_SET;
   response.username = m_source.user;

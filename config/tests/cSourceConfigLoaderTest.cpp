@@ -312,7 +312,7 @@ TEST(SourceConfigLoaderTest, CompressionIsOffUnlessAskedForByName) {
   const auto absent = LoadSource(fixture, BASE);
   ASSERT_TRUE(absent.value) << ::testing::PrintToString(absent.errors);
   EXPECT_EQ(absent.value->compression, CompressionAlgorithm::None);
-  EXPECT_EQ(absent.value->zstdCompressionLevel, DEFAULT_ZSTD_COMPRESSION_LEVEL);
+  EXPECT_EQ(absent.value->zstdCompressionLevel, -1);
 
   const auto empty = LoadSource(fixture, BASE + "compression:\n");
   ASSERT_TRUE(empty.value) << ::testing::PrintToString(empty.errors);
@@ -346,15 +346,26 @@ TEST(SourceConfigLoaderTest, UnknownCompressionAlgorithmIsAnError) {
   }
 }
 
-TEST(SourceConfigLoaderTest,
-     ZstdCompressionLevelOutsideOneToTwentyTwoIsAnError) {
+TEST(SourceConfigLoaderTest, ZstdCompressionLevelTakesFastAndRegularLevels) {
   ProtectedFileFixture fixture;
-  for (const std::string value : {"0", "23"}) {
+  for (const int level : {-3, -1, 1, 22}) {
+    const auto result = LoadSource(fixture, BASE + "zstd_compression_level: " +
+                                                std::to_string(level) + "\n");
+    ASSERT_TRUE(result.value) << ::testing::PrintToString(result.errors);
+    EXPECT_EQ(result.value->zstdCompressionLevel, level);
+  }
+}
+
+TEST(SourceConfigLoaderTest, ZstdCompressionLevelOutsideItsRangeIsAnError) {
+  ProtectedFileFixture fixture;
+  for (const std::string value : {"-4", "0", "-0", "23", "3x", "fast"}) {
     const auto result =
         LoadSource(fixture, BASE + "zstd_compression_level: " + value + "\n");
     EXPECT_FALSE(result.value) << value;
     ASSERT_EQ(result.errors.size(), 1u) << value;
     EXPECT_EQ(result.errors[0].keyPath, "zstd_compression_level");
+    EXPECT_EQ(result.errors[0].message,
+              "expected an integer in range -3..22, except 0");
   }
 }
 

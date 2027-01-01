@@ -93,10 +93,10 @@ LoadResult<SourceSettings> SourceConfigLoader::Parse(
   if (const auto value =
           reader.OptionalNonEmptyEnumeration("compression", COMPRESSION_NAMES))
     settings.compression = *value;
-  if (const auto value = reader.OptionalNonEmptyUnsignedInteger(
-          "zstd_compression_level", MIN_ZSTD_COMPRESSION_LEVEL,
+  if (const auto value = reader.OptionalNonEmptyNonZeroInteger(
+          "zstd_compression_level", MIN_SOURCE_ZSTD_COMPRESSION_LEVEL,
           MAX_ZSTD_COMPRESSION_LEVEL))
-    settings.zstdCompressionLevel = static_cast<int>(*value);
+    settings.zstdCompressionLevel = *value;
   if (const auto value = reader.Bool("get_source_public_key", false))
     settings.getSourcePublicKey = *value;
   absolutePath("source_public_key_path", settings.sourcePublicKeyPath);

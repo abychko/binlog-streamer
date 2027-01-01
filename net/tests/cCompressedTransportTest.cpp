@@ -595,6 +595,33 @@ TEST(CompressedTransportTest, RejectsAZlibFrameThatInflatesToLessThanDeclared) {
       << error;
 }
 
+TEST(CompressedTransportTest, AFastZstdLevelIsUsedAsGiven) {
+  test::FakeTransport inner;
+  CompressedTransport transport(inner, TEST_CONTINUATION_TIMEOUT);
+  transport.Enable(CompressionAlgorithm::Zstd, -3);
+
+  std::vector<std::uint8_t> payload;
+  for (int row = 0; row < 2000; ++row) {
+    const std::string text =
+        "row " + std::to_string(row * 7919) + " value " + std::to_string(row);
+    payload.insert(payload.end(), text.begin(), text.end());
+  }
+  std::string error;
+  ASSERT_TRUE(transport.Write(payload, TEST_TIMEOUT, error)) << error;
+
+  std::vector<std::uint8_t> expected(ZSTD_compressBound(payload.size()));
+  expected.resize(ZSTD_compress(expected.data(), expected.size(),
+                                payload.data(), payload.size(), -3));
+  std::vector<std::uint8_t> atOne(ZSTD_compressBound(payload.size()));
+  atOne.resize(ZSTD_compress(atOne.data(), atOne.size(), payload.data(),
+                             payload.size(), 1));
+  ASSERT_NE(expected, atOne);
+  const auto &frame = inner.writes[0];
+  EXPECT_EQ(std::vector<std::uint8_t>(frame.begin() + COMPRESSED_HEADER_SIZE,
+                                      frame.end()),
+            expected);
+}
+
 TEST(CompressedTransportTest, ZlibLevelOutsideItsRangeIsClamped) {
   // The relay never asks for one, but a level clamped into zstd's 1..22 would
   // make zlib's compress2() reject it with Z_STREAM_ERROR.

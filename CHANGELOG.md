@@ -2,6 +2,16 @@
 
 Changes by minor version; each entry includes its patch releases.
 
+## 0.46 — 2027-01-01
+
+### Changed
+
+- `zstd_compression_level` in `source.yml` takes -3..-1 besides 1..22,
+  and is -1 when not set; it was 3. Negative levels are zstd's fast mode
+  and need `zstd_fast_mode=ON` on the source: any other source compresses
+  at the same level without the sign, so -1 works as 1.
+- The bundled zstd is 1.6.0.
+
 ## 0.45 — 2026-11-14
 
 ### Changed

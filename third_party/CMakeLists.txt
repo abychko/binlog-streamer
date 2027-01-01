@@ -9,7 +9,7 @@ ADD_SUBDIRECTORY(yaml-cpp)
 
 # zstd builds its library, its command line tools and its tests from one
 # CMakeLists; only the first is wanted here. EXCLUDE_FROM_ALL keeps its
-# install rules -- which have no option to turn off in 1.5.7 -- out of our
+# install rules -- which have no option to turn off in 1.6.0 -- out of our
 # package: only targets our own targets link against get built at all.
 SET(ZSTD_BUILD_SHARED OFF)
 SET(ZSTD_BUILD_STATIC ON)
@@ -20,7 +20,10 @@ SET(ZSTD_LEGACY_SUPPORT OFF)
 SET(ZSTD_MULTITHREAD_SUPPORT OFF)
 SET(ZSTD_BUILD_DICTBUILDER OFF)
 SET(ZSTD_BUILD_DEPRECATED OFF)
+# zstd asks for CMake 3.10, whose OPTION() drops the variables set above.
+SET(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 ADD_SUBDIRECTORY(zstd/build/cmake EXCLUDE_FROM_ALL)
+UNSET(CMAKE_POLICY_DEFAULT_CMP0077)
 
 # zlib-ng stands in for the reference zlib: the algorithm named on
 # the wire stays "zlib", and the bytes it produces are the RFC 1950 stream

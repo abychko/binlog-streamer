@@ -181,6 +181,21 @@ std::optional<std::uint64_t> YamlMapReader::OptionalNonEmptyUnsignedInteger(
   return ParseUnsignedInteger(key, OptionalNonEmptyString(key), minimum,
                               maximum);
 }
+std::optional<int> YamlMapReader::OptionalNonEmptyNonZeroInteger(
+    std::string_view key, int minimum, int maximum) {
+  const auto text = OptionalNonEmptyString(key);
+  if (!text) return std::nullopt;
+  int value = 0;
+  const auto [end, status] =
+      std::from_chars(text->data(), text->data() + text->size(), value);
+  if (status != std::errc{} || end != text->data() + text->size() ||
+      value == 0 || value < minimum || value > maximum) {
+    Error(key, "expected an integer in range " + std::to_string(minimum) +
+                   ".." + std::to_string(maximum) + ", except 0");
+    return std::nullopt;
+  }
+  return value;
+}
 std::optional<bool> YamlMapReader::Bool(std::string_view key, bool required) {
   const auto text = String(key, required);
   if (!text) return std::nullopt;
