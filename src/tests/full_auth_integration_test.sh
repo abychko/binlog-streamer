@@ -335,7 +335,34 @@ else
     cleanup_current
 fi
 
+# --- Scenario E: ssl_mode REQUIRED, no key - full authentication over TLS sends the password ---
+WORKDIR="$(mktemp -d)"
+chmod 700 "$WORKDIR"
+
+if ! "${ADMIN[@]}" -e "FLUSH PRIVILEGES;"; then
+    echo "FATAL: [E] FLUSH PRIVILEGES failed"
+    exit 1
+fi
+
+cp "$SOURCE_YML" "$WORKDIR/source.yml"
+printf 'ssl_mode: REQUIRED\n' >> "$WORKDIR/source.yml"
+chmod 640 "$WORKDIR/source.yml"
+write_settings_yml "$WORKDIR" 999011
+
+if ! run_relay_to_dump_and_stop "$WORKDIR"; then
+    echo "FATAL: [E] relay did not reach dump over TLS without a key; stderr:"
+    cat "$STDERR_LOG"
+    OVERALL_FAIL=1
+elif [ "$EXIT_CODE" -ne 0 ]; then
+    echo "FATAL: [E] expected exit code 0 after SIGTERM, got $EXIT_CODE; stderr:"
+    cat "$STDERR_LOG"
+    OVERALL_FAIL=1
+else
+    echo "OK: [E] ssl_mode REQUIRED reached dump with full authentication over TLS, exit 0"
+fi
+cleanup_current
+
 if [ "$OVERALL_FAIL" -ne 0 ]; then
     exit 1
 fi
-echo "OK: all four full-authentication scenarios passed"
+echo "OK: every full-authentication scenario passed"

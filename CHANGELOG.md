@@ -17,6 +17,11 @@ Changes by minor version; each entry includes its patch releases.
 - On Ubuntu, `needrestart` restarted the service after a package
   upgrade. The package now has it leave the service unticked, so the
   running relay keeps its process until the administrator restarts it.
+- Over TLS the relay sends its password when the source asks for full
+  `caching_sha2_password` authentication, as the MySQL client does. It
+  asked for the source's RSA key instead, so a relay with `ssl_mode` set
+  and no `get_source_public_key` or `source_public_key_path` could not
+  log in after the source restarted.
 
 ## 0.45 — 2026-11-14
 

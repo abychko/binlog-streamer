@@ -416,6 +416,18 @@ std::optional<SessionResult> ReplicaSession::Authenticate() {
               "no password is "
               "configured for this account");
 
+        // Over TLS the password itself goes, NUL-terminated.
+        if (m_tls.Enabled()) {
+          std::vector<std::uint8_t> plain(m_source.password.begin(),
+                                          m_source.password.end());
+          plain.push_back(0);
+          if (!m_channel.WritePacket(plain, error))
+            return Transient("sending the password over TLS: " + error);
+          if (!m_channel.ReadPacket(payload, error))
+            return Transient("reading authentication response: " + error);
+          continue;
+        }
+
         RsaPublicKey publicKey;
         std::string keyError;
         if (!m_source.sourcePublicKeyPem.empty()) {
